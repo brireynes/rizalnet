@@ -2,6 +2,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import CharacterGraph from "./CharacterGraph";
+
 type Novel = "noli" | "fili" | "both";
 
 const novelTitles: Record<Novel, string> = {
@@ -9,7 +10,6 @@ const novelTitles: Record<Novel, string> = {
     fili: "El Filibusterismo",
     both: "Both Novels",
 };
-
 
 type GraphPageProps = {
     searchParams: Promise<{ novel?: string }>;
@@ -21,11 +21,11 @@ export default function GraphPage({
     return (
         <Suspense
             fallback={
-                <div className="flex min-h-screen items-center justify-center bg-[#f8f8f6]">
-                    <p className="text-sm font-medium text-gray-600">
-                        Loading character network...
+                <main className="flex min-h-dvh items-center justify-center bg-[#efe5cd] text-[#372b20]">
+                    <p className="font-serif text-sm text-[#806b4b]">
+                        Opening the character encyclopedia...
                     </p>
-                </div>
+                </main>
             }
         >
             <GraphContent searchParams={searchParams} />
@@ -38,99 +38,122 @@ async function GraphContent({
 }: GraphPageProps) {
     const params = await searchParams;
 
-
     const selectedNovel: Novel =
         params.novel === "noli" || params.novel === "fili"
             ? params.novel
             : "both";
 
     return (
-        <main className="flex min-h-screen flex-col bg-[#f8f8f6] text-[#23313b]">
+        <main className="min-h-dvh w-full bg-[#efe5cd] text-[#372b20]">
 
-            {/* Navigation */}
-            <header className="border-b border-gray-200 bg-white">
-                <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-                    <Link href="/" className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#183b50] text-xl font-bold text-white">
+            {/* MAIN NAVIGATION */}
+            <header className="relative z-20 border-b border-[#806047] bg-[#38231d] text-[#f6edcf] shadow-md">
+                <nav className="mx-auto flex w-full max-w-[1800px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+
+                    {/* BRAND */}
+                    <Link
+                        href="/"
+                        className="group flex items-center gap-3"
+                    >
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#b58a40] font-serif text-xl text-[#dfc28b] transition group-hover:bg-[#b58a40]/15">
                             R
-                        </div>
+                        </span>
 
-                        <span className="text-2xl font-bold tracking-tight">
-                            RizalNet
+                        <span>
+                            <span className="block font-serif text-lg font-semibold tracking-wide">
+                                RizalNet
+                            </span>
+
+                            <span className="hidden text-[9px] uppercase tracking-[0.2em] text-[#cbb58a] sm:block">
+                                An Interactive Literary Atlas
+                            </span>
                         </span>
                     </Link>
 
+                    {/* BACK BUTTON */}
                     <Link
                         href="/"
-                        className="text-sm font-medium text-gray-600 hover:text-[#183b50]"
+                        className="rounded-md border border-[#9d8059] px-4 py-2 text-xs font-medium text-[#f6edcf] transition hover:border-[#d8bd83] hover:bg-white/5 sm:text-sm"
                     >
-                        Back to Home
+                        ← Back to the book
                     </Link>
                 </nav>
             </header>
 
-            {/* Graph page content */}
-            <section className="mx-auto w-full max-w-7xl flex-1 px-6 py-8">
+            {/* MAIN PAGE CONTENT */}
+            <section className="mx-auto flex w-full max-w-[1800px] flex-col px-3 py-5 sm:px-5 sm:py-6 lg:px-8 lg:py-8">
 
-                {/* Page title */}
-                <div className="mb-6">
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-[#9b754e]">
-                        Character Network
-                    </p>
+                {/* PAGE TITLE AND NOVEL SELECTOR */}
+                <div className="mb-5 flex flex-col gap-5 rounded-xl border border-[#d5c39f] bg-[#f5ecd7] p-4 shadow-sm sm:p-6 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
 
-                    <h1 className="font-serif text-3xl font-bold">
-                        {novelTitles[selectedNovel]}
-                    </h1>
+                    {/* PAGE DESCRIPTION */}
+                    <div className="min-w-0">
+                        <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#94764c]">
+                            The World of José Rizal
+                            <span className="mx-2">·</span>
+                            Character Encyclopedia
+                        </p>
 
-                    <p className="mt-2 text-sm text-gray-500">
-                        Explore characters and discover their connections.
-                    </p>
-                </div>
+                        <h1 className="font-serif text-2xl font-semibold leading-tight text-[#38231d] sm:text-3xl lg:text-4xl">
+                            {novelTitles[selectedNovel]}
+                        </h1>
 
-                {/* Novel selection */}
-                <div className="mb-5 flex flex-wrap gap-2">
-                    {(Object.keys(novelTitles) as Novel[]).map((novel) => (
-                        <Link
-                            key={novel}
-                            href={`/graph?novel=${novel}`}
-                            aria-current={selectedNovel === novel ? "page" : undefined}
-                            className={`rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors ${selectedNovel === novel
-                                    ? "border-[#183b50] bg-[#183b50] text-white"
-                                    : "border-gray-200 bg-white text-gray-600 hover:bg-gray-100"
-                                }`}
-                        >
-                            {novelTitles[novel]}
-                        </Link>
-                    ))}
-                </div>
-
-                {/* Graph container */}
-                <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-
-                    {/* Graph toolbar */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 p-4">
-                        <h2 className="text-sm font-semibold">
-                            Character Network Graph
-                        </h2>
+                        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#765f43]">
+                            Explore the characters, discover their
+                            connections, and trace the relationships
+                            within José Rizal's literary works.
+                        </p>
                     </div>
 
-                    {/* Interactive graph canvas */}
+                    {/* NOVEL SELECTOR */}
+                    <nav
+                        aria-label="Choose a novel"
+                        className="flex shrink-0 flex-wrap gap-2"
+                    >
+                        {(Object.keys(novelTitles) as Novel[]).map(
+                            (novel) => {
+                                const active =
+                                    selectedNovel === novel;
+
+                                return (
+                                    <Link
+                                        key={novel}
+                                        href={`/graph?novel=${novel}`}
+                                        aria-current={
+                                            active ? "page" : undefined
+                                        }
+                                        className={`rounded-lg border px-4 py-2.5 text-xs font-medium transition duration-200 sm:text-sm ${active
+                                                ? "border-[#38231d] bg-[#38231d] text-[#f6edcf] shadow-sm"
+                                                : "border-[#cdbb96] bg-[#fffaf0] text-[#604a32] hover:border-[#94764c] hover:bg-white"
+                                            }`}
+                                    >
+                                        {novelTitles[novel]}
+                                    </Link>
+                                );
+                            }
+                        )}
+                    </nav>
+                </div>
+
+                {/* CHARACTER GRAPH WORKSPACE */}
+                <div className="flex min-h-[720px] w-full flex-col sm:min-h-[760px]">
+
                     <CharacterGraph
                         key={selectedNovel}
                         novel={selectedNovel}
                     />
 
-                    {/* Graph status */}
-                    <div className="border-t border-gray-200 px-4 py-3 text-xs text-gray-500">
-                        Currently viewing: {novelTitles[selectedNovel]}
-                    </div>
                 </div>
-            </section>
 
-            {/* Footer */}
-            <footer className="border-t border-gray-200 bg-white px-6 py-5 text-center text-xs text-gray-500">
-                RizalNet — A Computer Science Project
-            </footer>
+                {/* FOOTER */}
+                <footer className="mt-6 border-t border-[#d5c39f] py-5 text-center">
+                    <p className="font-serif text-xs text-[#806b4b]">
+                        RizalNet · An Interactive Exploration of
+                        Noli Me Tangere and El Filibusterismo
+                    </p>
+                </footer>
+
+            </section>
         </main>
     );
 }
